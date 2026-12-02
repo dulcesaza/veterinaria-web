@@ -1,66 +1,98 @@
 package dao;
 
 import conexion.Conexion;
-import modelo.Servicio;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import modelo.Servicio;
 
 public class ServicioDAO {
-    public boolean insertar(Servicio s) {
+
+    public int insertar(Servicio s) throws SQLException {
         String sql = "INSERT INTO servicios (nombre, precio, foto) VALUES (?, ?, ?)";
-        try (Connection con = new Conexion().conectar();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, s.getNombre());
-            ps.setDouble(2, s.getPrecio());
+            ps.setBigDecimal(2, s.getPrecio());
             ps.setString(3, s.getFoto());
             ps.executeUpdate();
-            return true;
-        } catch (Exception e) {
-            System.out.println("Error al insertar: " + e.getMessage());
-            return false;
+            try (ResultSet llaves = ps.getGeneratedKeys()) {
+                llaves.next();
+                return llaves.getInt(1);
+            }
         }
     }
-    public List<Servicio> listar() {
+
+    public List<Servicio> listar() throws SQLException {
+        String sql = "SELECT id, nombre, precio, foto FROM servicios ORDER BY nombre";
         List<Servicio> lista = new ArrayList<>();
-        String sql = "SELECT * FROM servicios";
-        try (Connection con = new Conexion().conectar();
+        try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            
             while (rs.next()) {
-                Servicio s = new Servicio();
-                s.setId(rs.getInt("id"));
-                s.setNombre(rs.getString("nombre"));
-                s.setPrecio(rs.getDouble("precio"));
-                s.setFoto(rs.getString("foto"));
-                lista.add(s);
+                lista.add(mapear(rs));
             }
-        } catch (Exception e) {
-            System.out.println("Error al listar: " + e.getMessage());
         }
         return lista;
     }
 
-    public boolean eliminar(int id) {
-        String sql = "DELETE FROM servicios WHERE id = ?";
-        try (Connection con = new Conexion().conectar();
+    public List<Servicio> buscarPorNombre(String texto) throws SQLException {
+        String sql = "SELECT id, nombre, precio, foto FROM servicios WHERE nombre LIKE ? ORDER BY nombre";
+        List<Servicio> lista = new ArrayList<>();
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, "%" + texto + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapear(rs));
+                }
+            }
+        }
+        return lista;
+    }
+
+    public Servicio buscarPorId(int id) throws SQLException {
+        String sql = "SELECT id, nombre, precio, foto FROM servicios WHERE id = ?";
+        try (Connection con = Conexion.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
-            ps.executeUpdate();
-            return true;
-        } catch (Exception e) {
-            System.out.println("Error al eliminar: " + e.getMessage());
-            return false;
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
         }
     }
 
-    public static void main(String[] args) {
-        ServicioDAO dao = new ServicioDAO();
-        System.out.println("--- LISTA DE SERVICIOS ---");
-        List<Servicio> lista = dao.listar();
-        for (Servicio s : lista) {
-            System.out.println(s.getId() + " | " + s.getNombre() + " | $" + s.getPrecio());
+    public boolean actualizar(Servicio s) throws SQLException {
+        String sql = "UPDATE servicios SET nombre = ?, precio = ?, foto = ? WHERE id = ?";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, s.getNombre());
+            ps.setBigDecimal(2, s.getPrecio());
+            ps.setString(3, s.getFoto());
+            ps.setInt(4, s.getId());
+            return ps.executeUpdate() > 0;
         }
+    }
+
+    public boolean eliminar(int id) throws SQLException {
+        String sql = "DELETE FROM servicios WHERE id = ?";
+        try (Connection con = Conexion.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    private Servicio mapear(ResultSet rs) throws SQLException {
+        Servicio s = new Servicio();
+        s.setId(rs.getInt("id"));
+        s.setNombre(rs.getString("nombre"));
+        s.setPrecio(rs.getBigDecimal("precio"));
+        s.setFoto(rs.getString("foto"));
+        return s;
     }
 }
