@@ -28,7 +28,9 @@ public class ServicioServlet extends HttpServlet {
         out.println("<html>");
         out.println("<head>");
         out.println("<meta charset='UTF-8'>");
+        out.println("<meta name='viewport' content='width=device-width, initial-scale=1.0'>");
         out.println("<title>Admin - Servicios</title>");
+        out.println("<link rel='stylesheet' href='../css/estilos.css'>"); 
         out.println("</head>");
         out.println("<body>");
         
@@ -36,15 +38,15 @@ public class ServicioServlet extends HttpServlet {
         
         out.println("<h3>Agregar Nuevo Servicio</h3>");
         out.println("<form action='servicios' method='POST'>");
-        out.println("Nombre: <input type='text' name='nombre' required> ");
-        out.println("Precio: <input type='number' step='0.01' name='precio' required> ");
+        out.println("<label>Nombre:</label>");
+        out.println("<input type='text' name='nombre' required> ");
+        out.println("<label>Precio:</label>");
+        out.println("<input type='number' step='0.01' name='precio' required> ");
         out.println("<button type='submit'>Guardar Servicio</button>");
         out.println("</form>");
         
-        out.println("<hr>");
-        
         out.println("<h3>Lista de Servicios</h3>");
-        out.println("<table border='1'>");
+        out.println("<table>");
         out.println("<thead>");
         out.println("<tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Acciones</th></tr>");
         out.println("</thead>");
@@ -56,7 +58,7 @@ public class ServicioServlet extends HttpServlet {
                 out.println("<td>" + s.getId() + "</td>");
                 out.println("<td>" + s.getNombre() + "</td>");
                 out.println("<td>$" + s.getPrecio() + "</td>");
-                out.println("<td><a href='#'>Editar</a></td>");
+                out.println("<td><a href='#'>Editar</a> | <a href='#'>Eliminar</a></td>");
                 out.println("</tr>");
             }
         } else {
@@ -86,7 +88,7 @@ public class ServicioServlet extends HttpServlet {
             ServicioDAO dao = new ServicioDAO();
             dao.insertar(nuevo);
         } catch (Exception e) {
-            System.out.println("❌ Error al guardar: " + e.getMessage());
+            System.out.println("Error al guardar: " + e.getMessage());
         }
         
         response.sendRedirect("servicios");
