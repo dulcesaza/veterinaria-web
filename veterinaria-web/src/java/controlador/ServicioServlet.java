@@ -18,10 +18,20 @@ public class ServicioServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         
+        String accion = request.getParameter("accion");
+        ServicioDAO dao = new ServicioDAO();
+
+        // Lógica para ELIMINAR
+        if ("eliminar".equals(accion)) {
+            int id = Integer.parseInt(request.getParameter("id"));
+            dao.eliminar(id);
+            response.sendRedirect("servicios");
+            return;
+        }
+
         response.setContentType("text/html;charset=UTF-8");
         PrintWriter out = response.getWriter();
         
-        ServicioDAO dao = new ServicioDAO();
         List<Servicio> lista = dao.listar();
 
         out.println("<!DOCTYPE html>");
@@ -36,14 +46,31 @@ public class ServicioServlet extends HttpServlet {
         
         out.println("<h1>Administración de Servicios</h1>");
         
-        out.println("<h3>Agregar Nuevo Servicio</h3>");
-        out.println("<form action='servicios' method='POST'>");
-        out.println("<label>Nombre:</label>");
-        out.println("<input type='text' name='nombre' required> ");
-        out.println("<label>Precio:</label>");
-        out.println("<input type='number' step='0.01' name='precio' required> ");
-        out.println("<button type='submit'>Guardar Servicio</button>");
-        out.println("</form>");
+        // Lógica de la vista (Insertar o Editar)
+        if ("editar".equals(accion)) {
+            int id = Integer.parseInt(request.getParameter("id"));
+            Servicio servicioEditar = dao.obtenerPorId(id);
+            if (servicioEditar != null) {
+                out.println("<h3>Editar Servicio</h3>");
+                out.println("<form action='servicios' method='POST'>");
+                out.println("<input type='hidden' name='id' value='" + servicioEditar.getId() + "'>");
+                out.println("<label>Nombre:</label>");
+                out.println("<input type='text' name='nombre' value='" + servicioEditar.getNombre() + "' required> ");
+                out.println("<label>Precio:</label>");
+                out.println("<input type='number' step='0.01' name='precio' value='" + servicioEditar.getPrecio() + "' required> ");
+                out.println("<button type='submit'>Actualizar Servicio</button>");
+                out.println("</form>");
+            }
+        } else {
+            out.println("<h3>Agregar Nuevo Servicio</h3>");
+            out.println("<form action='servicios' method='POST'>");
+            out.println("<label>Nombre:</label>");
+            out.println("<input type='text' name='nombre' required> ");
+            out.println("<label>Precio:</label>");
+            out.println("<input type='number' step='0.01' name='precio' required> ");
+            out.println("<button type='submit'>Guardar Servicio</button>");
+            out.println("</form>");
+        }
         
         out.println("<h3>Lista de Servicios</h3>");
         out.println("<table>");
@@ -58,7 +85,10 @@ public class ServicioServlet extends HttpServlet {
                 out.println("<td>" + s.getId() + "</td>");
                 out.println("<td>" + s.getNombre() + "</td>");
                 out.println("<td>$" + s.getPrecio() + "</td>");
-                out.println("<td><a href='#'>Editar</a> | <a href='#'>Eliminar</a></td>");
+                out.println("<td>");
+                out.println("<a href='servicios?accion=editar&id=" + s.getId() + "'>Editar</a> | ");
+                out.println("<a href='servicios?accion=eliminar&id=" + s.getId() + "' onclick='return confirm(\"¿Seguro que deseas eliminar?\")'>Eliminar</a>");
+                out.println("</td>");
                 out.println("</tr>");
             }
         } else {
@@ -77,18 +107,26 @@ public class ServicioServlet extends HttpServlet {
         
         String nombre = request.getParameter("nombre");
         String precioStr = request.getParameter("precio");
+        String idStr = request.getParameter("id");
         
         try {
             double precio = Double.parseDouble(precioStr);
-            Servicio nuevo = new Servicio();
-            nuevo.setNombre(nombre);
-            nuevo.setPrecio(precio);
-            nuevo.setFoto("sin_foto.jpg");
+            Servicio s = new Servicio();
+            s.setNombre(nombre);
+            s.setPrecio(precio);
+            s.setFoto("sin_foto.jpg");
             
             ServicioDAO dao = new ServicioDAO();
-            dao.insertar(nuevo);
+            
+            if (idStr != null && !idStr.isEmpty()) {
+                s.setId(Integer.parseInt(idStr));
+                dao.actualizar(s);
+            } else {
+
+                dao.insertar(s);
+            }
         } catch (Exception e) {
-            System.out.println("Error al guardar: " + e.getMessage());
+            System.out.println("Error al procesar formulario: " + e.getMessage());
         }
         
         response.sendRedirect("servicios");
