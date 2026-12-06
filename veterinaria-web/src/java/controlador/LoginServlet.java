@@ -3,7 +3,6 @@ package controlador;
 import dao.UsuarioDAO;
 import modelo.Usuario;
 import java.io.IOException;
-import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -17,30 +16,7 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        
-        response.setContentType("text/html;charset=UTF-8");
-        PrintWriter out = response.getWriter();
-        
-        out.println("<!DOCTYPE html>");
-        out.println("<html>");
-        out.println("<head>");
-        out.println("<meta charset='UTF-8'>");
-        out.println("<title>Login - Veterinaria</title>");
-        out.println("<link rel='stylesheet' href='css/estilos.css'>");
-        out.println("</head>");
-        out.println("<body style='display:flex; justify-content:center; align-items:center; height:100vh;'>");
-        out.println("<div style='background:white; padding:30px; border-radius:8px; box-shadow:0 4px 6px rgba(0,0,0,0.1);'>");
-        out.println("<h1>Iniciar Sesión</h1>");
-        out.println("<form action='login' method='POST'>");
-        out.println("<label>Correo:</label><br>");
-        out.println("<input type='email' name='correo' required><br><br>");
-        out.println("<label>Contraseña:</label><br>");
-        out.println("<input type='password' name='contrasena' required><br><br>");
-        out.println("<button type='submit'>Entrar</button>");
-        out.println("</form>");
-        out.println("</div>");
-        out.println("</body>");
-        out.println("</html>");
+        request.getRequestDispatcher("/WEB-INF/vistas/login.jsp").forward(request, response);
     }
 
     @Override
@@ -49,6 +25,13 @@ public class LoginServlet extends HttpServlet {
         
         String correo = request.getParameter("correo");
         String contrasena = request.getParameter("contrasena");
+
+        if (correo == null || correo.isBlank() || contrasena == null || contrasena.isBlank()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            request.setAttribute("error", "Escribe tu correo y contraseña");
+            request.getRequestDispatcher("/WEB-INF/vistas/login.jsp").forward(request, response);
+            return;
+        }
         
         try {
             UsuarioDAO dao = new UsuarioDAO();
@@ -59,11 +42,13 @@ public class LoginServlet extends HttpServlet {
                 session.setAttribute("usuarioLogueado", user);
                 response.sendRedirect("admin/servicios");
             } else {
-                response.sendRedirect("login?error=1");
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                request.setAttribute("error", "Correo o contraseña incorrectos");
+                request.setAttribute("correo", correo);
+                request.getRequestDispatcher("/WEB-INF/vistas/login.jsp").forward(request, response);
             }
         } catch (Exception e) {
-            System.out.println("Error en login: " + e.getMessage());
-            response.sendRedirect("login?error=2");
+            throw new ServletException("Error en login", e);
         }
     }
 }
