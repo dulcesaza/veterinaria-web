@@ -7,7 +7,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Administración de servicios de la veterinaria">
-    <meta name="author" content="Equipo Veterinaria">
     <title>Admin - Servicios</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
 </head>
@@ -24,9 +23,6 @@
         <c:if test="${not empty sessionScope.error}">
             <p class="mensaje-error">${sessionScope.error}</p>
             <c:remove var="error" scope="session"/>
-        </c:if>
-        <c:if test="${not empty requestScope.error}">
-            <p class="mensaje-error">${requestScope.error}</p>
         </c:if>
 
         <section>
@@ -49,7 +45,7 @@
                 <input type="number" id="precio" name="precio" step="0.01" min="0" value="${servicioEditar.precio}" required>
                 <button type="submit">${empty servicioEditar ? 'Guardar Servicio' : 'Actualizar Servicio'}</button>
                 <c:if test="${not empty servicioEditar}">
-                    <a href="servicios">Cancelar</a>
+                    <a href="servicios" class="btn-cancelar">Cancelar</a>
                 </c:if>
             </form>
         </section>
@@ -72,11 +68,11 @@
                             <td><c:out value="${s.nombre}"/></td>
                             <td><fmt:formatNumber value="${s.precio}" type="currency" currencySymbol="$"/></td>
                             <td class="acciones">
-                                <a href="servicios?accion=editar&id=${s.id}">Editar</a>
+                                <a href="servicios?accion=editar&id=${s.id}">Editar</a> | 
                                 <form action="servicios" method="POST" class="form-eliminar">
                                     <input type="hidden" name="accion" value="eliminar">
                                     <input type="hidden" name="id" value="${s.id}">
-                                    <button type="submit" class="boton-eliminar">Eliminar</button>
+                                    <button type="submit" class="btn-link" onclick="return confirm('¿Eliminar?')">Eliminar</button>
                                 </form>
                             </td>
                         </tr>
@@ -89,8 +85,12 @@
                 </tbody>
             </table>
         </section>
+        
+        <div style="text-align: center; margin-top: 30px; margin-bottom: 30px;">
+            <a href="mascotas" class="btn" style="background-color: #2c3e50; padding: 12px 25px;">
+                🐾 Ir a Gestión de Mascotas
+            </a>
+        </div>
     </main>
-
-    <script src="${pageContext.request.contextPath}/js/admin.js"></script>
 </body>
 </html>

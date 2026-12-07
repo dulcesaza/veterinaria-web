@@ -1,15 +1,74 @@
 <!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit this template
--->
-<html>
-    <head>
-        <title>TODO supply a title</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
-    <body>
-        <div>TODO write content</div>
-    </body>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portal público de la Veterinaria">
+    <title>Veterinaria Huellitas</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🐾 Huellitas</div>
+            <ul class="menu">
+                <li><a href="#servicios">Servicios</a></li>
+                <li><a href="#citas">Agendar Cita</a></li>
+                <!-- Aquí agregamos un / para que no falle la ruta -->
+                <li><a href="/veterinaria-web/login">Admin Login</a></li> 
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Bienvenido a Veterinaria Huellitas</h1>
+            <p>Cuidamos a tu mejor amigo con amor y profesionalismo.</p>
+        </section>
+
+        <section id="citas" class="form-section">
+            <h2>Agendar una Cita</h2>
+            <form action="api/citas" method="POST" id="formCita">
+                <div class="form-group">
+                    <label for="nombre_dueno">Nombre del Dueño:</label>
+                    <input type="text" id="nombre_dueno" name="nombre_dueno" required pattern="[A-Za-z\s]+">
+                </div>
+                <div class="form-group">
+                    <label for="email">Correo Electrónico:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="fecha">Fecha de la Cita:</label>
+                    <input type="date" id="fecha" name="fecha" required>
+                </div>
+                <div class="form-group">
+                    <label for="servicio">Servicio:</label>
+                    <select id="servicio" name="servicio" required>
+                        <option value="1">Consulta General</option>
+                        <option value="2">Vacunación</option>
+                        <option value="3">Baño y Peluquería</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>¿Es urgente?</label>
+                    <input type="radio" id="si" name="urgente" value="si" required> <label for="si">Sí</label>
+                    <input type="radio" id="no" name="urgente" value="no"> <label for="no">No</label>
+                </div>
+                <div class="form-group">
+                    <input type="checkbox" id="term" required>
+                    <label for="term">Acepto los términos y condiciones</label>
+                </div>
+                <div class="form-group">
+                    <label for="mensaje">Mensaje adicional:</label>
+                    <textarea id="mensaje" name="mensaje" rows="4"></textarea>
+                </div>
+                <button type="submit" class="btn">Agendar Cita</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Veterinaria Huellitas. Todos los derechos reservados.</p>
+    </footer>
+</body>
 </html>
