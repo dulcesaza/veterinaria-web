@@ -175,3 +175,30 @@ input[type="email"], input[type="password"] {
 .boton-eliminar:hover {
     background-color: #c0392b;
 }
+
+
+.barra-admin {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.barra-admin h1 {
+    border-bottom: none;
+    margin: 0;
+}
+
+.sesion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-logout {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+}

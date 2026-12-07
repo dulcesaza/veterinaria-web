@@ -40,7 +40,11 @@ public class LoginServlet extends HttpServlet {
             if (user != null) {
                 HttpSession session = request.getSession();
                 session.setAttribute("usuarioLogueado", user);
-                response.sendRedirect("admin/servicios");
+                if (user.isAdmin()) {
+                    response.sendRedirect("admin/servicios");
+                } else {
+                    response.sendRedirect("index.html");
+                }
             } else {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 request.setAttribute("error", "Correo o contraseña incorrectos");

@@ -12,8 +12,14 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
 </head>
 <body>
-    <header>
+    <header class="barra-admin">
         <h1>Administración de Servicios</h1>
+        <div class="sesion">
+            <span>Hola, <c:out value="${sessionScope.usuarioLogueado.nombre}"/></span>
+            <form action="${pageContext.request.contextPath}/logout" method="POST" class="form-logout">
+                <button type="submit">Cerrar sesión</button>
+            </form>
+        </div>
     </header>
 
     <main>
