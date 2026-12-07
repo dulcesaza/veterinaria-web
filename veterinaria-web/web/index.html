@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portal público de la Veterinaria">
+    <meta name="description" content="Veterinaria Huellitas: consulta nuestros servicios y agenda citas para tu mascota en línea.">
+    <meta name="keywords" content="veterinaria, mascotas, citas, vacunación, consulta">
+    <meta name="author" content="Equipo Veterinaria">
     <title>Veterinaria Huellitas</title>
     <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/portal.js" defer></script>
 </head>
 <body>
     <header>
@@ -13,9 +16,9 @@
             <div class="logo">🐾 Huellitas</div>
             <ul class="menu">
                 <li><a href="#servicios">Servicios</a></li>
-                <li><a href="#citas">Agendar Cita</a></li>
-                <!-- Aquí agregamos un / para que no falle la ruta -->
-                <li><a href="/veterinaria-web/login">Admin Login</a></li> 
+                <li><a href="#cuenta" id="enlaceCuenta">Mi cuenta</a></li>
+                <li><a href="#panel" id="enlacePanel" class="oculto">Mis citas</a></li>
+                <li><a href="login">Admin</a></li>
             </ul>
         </nav>
     </header>
@@ -26,44 +29,160 @@
             <p>Cuidamos a tu mejor amigo con amor y profesionalismo.</p>
         </section>
 
-        <section id="citas" class="form-section">
-            <h2>Agendar una Cita</h2>
-            <form action="api/citas" method="POST" id="formCita">
-                <div class="form-group">
-                    <label for="nombre_dueno">Nombre del Dueño:</label>
-                    <input type="text" id="nombre_dueno" name="nombre_dueno" required pattern="[A-Za-z\s]+">
+        <section id="servicios" class="ancho-completo">
+            <h2>Nuestros Servicios</h2>
+            <div class="form-group buscador">
+                <label for="buscarServicio">Buscar servicio:</label>
+                <input type="search" id="buscarServicio" placeholder="Ej. vacunación">
+            </div>
+            <p id="estadoServicios" class="estado">Cargando servicios...</p>
+            <div id="listaServicios" class="tarjetas"></div>
+        </section>
+
+        <section id="cuenta" class="ancho-completo cuenta">
+            <article class="form-section">
+                <h2>Iniciar sesión</h2>
+                <form id="formLogin" novalidate>
+                    <div class="form-group">
+                        <label for="loginCorreo">Correo electrónico:</label>
+                        <input type="email" id="loginCorreo" name="correo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginContrasena">Contraseña:</label>
+                        <input type="password" id="loginContrasena" name="contrasena" required>
+                    </div>
+                    <p class="estado"></p>
+                    <button type="submit" class="btn">Entrar</button>
+                </form>
+            </article>
+
+            <article class="form-section">
+                <h2>Crear cuenta</h2>
+                <form id="formRegistro" novalidate>
+                    <div class="form-group">
+                        <label for="regNombre">Nombre completo:</label>
+                        <input type="text" id="regNombre" name="nombre" required minlength="3" maxlength="100"
+                               pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ ]+" title="Solo letras y espacios">
+                    </div>
+                    <div class="form-group">
+                        <label for="regCorreo">Correo electrónico:</label>
+                        <input type="email" id="regCorreo" name="correo" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="regContrasena">Contraseña:</label>
+                        <input type="password" id="regContrasena" name="contrasena" required minlength="6">
+                    </div>
+                    <div class="form-group opcion">
+                        <input type="checkbox" id="regTerminos" required>
+                        <label for="regTerminos">Acepto los términos y condiciones</label>
+                    </div>
+                    <p class="estado"></p>
+                    <button type="submit" class="btn">Registrarme</button>
+                </form>
+            </article>
+        </section>
+
+        <section id="panel" class="ancho-completo oculto">
+            <div class="panel-encabezado">
+                <h2 id="saludo">Hola</h2>
+                <button type="button" id="btnSalir" class="btn-cancelar">Cerrar sesión</button>
+            </div>
+
+            <div class="panel-cliente">
+                <article class="form-section">
+                    <h3>Mis mascotas</h3>
+                    <ul id="listaMascotas" class="lista"></ul>
+
+                    <h3>Registrar mascota</h3>
+                    <form id="formMascota" novalidate>
+                        <div class="form-group">
+                            <label for="mascotaNombre">Nombre:</label>
+                            <input type="text" id="mascotaNombre" name="nombre" required maxlength="50">
+                        </div>
+                        <fieldset class="form-group">
+                            <legend>Especie:</legend>
+                            <label><input type="radio" name="especie" value="Perro" required> Perro</label>
+                            <label><input type="radio" name="especie" value="Gato"> Gato</label>
+                            <label><input type="radio" name="especie" value="Otro"> Otro</label>
+                        </fieldset>
+                        <div class="form-group">
+                            <label for="mascotaRaza">Raza:</label>
+                            <input type="text" id="mascotaRaza" name="raza" maxlength="50">
+                        </div>
+                        <div class="form-group">
+                            <label for="mascotaFecha">Fecha de nacimiento:</label>
+                            <input type="date" id="mascotaFecha" name="fecha" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mascotaFoto">Foto (opcional):</label>
+                            <input type="file" id="mascotaFoto" name="foto" accept="image/jpeg,image/png,image/webp">
+                        </div>
+                        <p class="estado"></p>
+                        <button type="submit" class="btn">Guardar mascota</button>
+                    </form>
+                </article>
+
+                <article id="citas" class="form-section">
+                    <h3>Agendar una cita</h3>
+                    <form id="formCita" novalidate>
+                        <div class="form-group">
+                            <label for="citaMascota">Mascota:</label>
+                            <select id="citaMascota" name="mascotaId" required>
+                                <option value="">-- Selecciona --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="citaServicio">Servicio:</label>
+                            <select id="citaServicio" name="servicioId" required>
+                                <option value="">-- Selecciona --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="citaFecha">Fecha de la cita:</label>
+                            <input type="date" id="citaFecha" name="fecha" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="citaHora">Hora (9:00 a 18:00):</label>
+                            <input type="time" id="citaHora" name="hora" required min="09:00" max="18:00" step="1800">
+                        </div>
+                        <fieldset class="form-group">
+                            <legend>¿Es urgente?</legend>
+                            <label><input type="radio" name="urgente" value="si" required> Sí</label>
+                            <label><input type="radio" name="urgente" value="no"> No</label>
+                        </fieldset>
+                        <div class="form-group">
+                            <label for="citaNotas">Mensaje adicional:</label>
+                            <textarea id="citaNotas" name="notas" rows="4" maxlength="500"></textarea>
+                        </div>
+                        <div class="form-group opcion">
+                            <input type="checkbox" id="citaTerminos" required>
+                            <label for="citaTerminos">Acepto los términos y condiciones</label>
+                        </div>
+                        <p class="estado"></p>
+                        <button type="submit" class="btn">Agendar Cita</button>
+                    </form>
+                </article>
+            </div>
+
+            <article class="form-section ancho-completo">
+                <h3>Mis citas</h3>
+                <p id="estadoCitas" class="estado"></p>
+                <div class="tabla-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Hora</th>
+                                <th>Mascota</th>
+                                <th>Servicio</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaCitas"></tbody>
+                    </table>
                 </div>
-                <div class="form-group">
-                    <label for="email">Correo Electrónico:</label>
-                    <input type="email" id="email" name="email" required>
-                </div>
-                <div class="form-group">
-                    <label for="fecha">Fecha de la Cita:</label>
-                    <input type="date" id="fecha" name="fecha" required>
-                </div>
-                <div class="form-group">
-                    <label for="servicio">Servicio:</label>
-                    <select id="servicio" name="servicio" required>
-                        <option value="1">Consulta General</option>
-                        <option value="2">Vacunación</option>
-                        <option value="3">Baño y Peluquería</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>¿Es urgente?</label>
-                    <input type="radio" id="si" name="urgente" value="si" required> <label for="si">Sí</label>
-                    <input type="radio" id="no" name="urgente" value="no"> <label for="no">No</label>
-                </div>
-                <div class="form-group">
-                    <input type="checkbox" id="term" required>
-                    <label for="term">Acepto los términos y condiciones</label>
-                </div>
-                <div class="form-group">
-                    <label for="mensaje">Mensaje adicional:</label>
-                    <textarea id="mensaje" name="mensaje" rows="4"></textarea>
-                </div>
-                <button type="submit" class="btn">Agendar Cita</button>
-            </form>
+            </article>
         </section>
     </main>
 

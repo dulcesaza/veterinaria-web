@@ -21,6 +21,16 @@
         <filter-name>FiltroRol</filter-name>
         <url-pattern>/admin/*</url-pattern>
     </filter-mapping>
+    <filter>
+        <filter-name>FiltroJwt</filter-name>
+        <filter-class>filtro.FiltroJwt</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>FiltroJwt</filter-name>
+        <url-pattern>/api/mascotas</url-pattern>
+        <url-pattern>/api/citas</url-pattern>
+        <url-pattern>/api/citas/*</url-pattern>
+    </filter-mapping>
     <welcome-file-list>
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>
