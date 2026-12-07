@@ -147,3 +147,31 @@ input[type="email"], input[type="password"] {
     padding: 10px;
     border-radius: 4px;
 }
+
+.mensaje-exito {
+    background-color: #e8f8f0;
+    color: #1e8449;
+    padding: 10px;
+    border-radius: 4px;
+}
+
+.acciones {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.form-eliminar {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+}
+
+.boton-eliminar {
+    background-color: #e74c3c;
+}
+
+.boton-eliminar:hover {
+    background-color: #c0392b;
+}
