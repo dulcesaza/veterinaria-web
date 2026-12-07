@@ -22,7 +22,7 @@
         </div>
     </header>
 
-    <main>
+    <main class="contenido-admin">
         <c:if test="${not empty sessionScope.mensaje}">
             <p class="mensaje-exito">${sessionScope.mensaje}</p>
             <c:remove var="mensaje" scope="session"/>
@@ -55,7 +55,7 @@
                 <input type="number" id="precio" name="precio" step="0.01" min="0" value="${servicioEditar.precio}" required>
                 <button type="submit">${empty servicioEditar ? 'Guardar Servicio' : 'Actualizar Servicio'}</button>
                 <c:if test="${not empty servicioEditar}">
-                    <a href="servicios">Cancelar</a>
+                    <a href="servicios" class="btn-cancelar">Cancelar</a>
                 </c:if>
             </form>
         </section>
@@ -78,11 +78,11 @@
                             <td><c:out value="${s.nombre}"/></td>
                             <td><fmt:formatNumber value="${s.precio}" type="currency" currencySymbol="$"/></td>
                             <td class="acciones">
-                                <a href="servicios?accion=editar&id=${s.id}">Editar</a>
+                                <a href="servicios?accion=editar&id=${s.id}">Editar</a> | 
                                 <form action="servicios" method="POST" class="form-eliminar">
                                     <input type="hidden" name="accion" value="eliminar">
                                     <input type="hidden" name="id" value="${s.id}">
-                                    <button type="submit" class="boton-eliminar">Eliminar</button>
+                                    <button type="submit" class="btn-link">Eliminar</button>
                                 </form>
                             </td>
                         </tr>
@@ -95,6 +95,12 @@
                 </tbody>
             </table>
         </section>
+        
+        <div class="ir-mascotas">
+            <a href="mascotas" class="btn">
+                🐾 Ir a Gestión de Mascotas
+            </a>
+        </div>
     </main>
 
     <script src="${pageContext.request.contextPath}/js/admin.js"></script>

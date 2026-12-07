@@ -9,7 +9,7 @@ import java.util.List;
 public class ServicioDAO {
 
     public boolean insertar(Servicio s) {
-        String sql = "INSERT INTO servicios (nombre, precio, foto) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO servicios (nombre, precio) VALUES (?, ?, ?)";
         try (Connection con = new Conexion().conectar();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, s.getNombre());
