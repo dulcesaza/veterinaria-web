@@ -40,7 +40,7 @@ label {
     color: #555;
 }
 
-input[type="text"], input[type="number"], input[type="date"], select {
+input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="password"], select {
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 4px;
@@ -239,6 +239,10 @@ nav {
     .hero {
         grid-column: span 2;
     }
+    main.contenido-admin {
+        display: block;
+        padding: 0;
+    }
 }
 
 .pagina-login {
@@ -257,6 +261,11 @@ nav {
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     width: 90%;
     max-width: 380px;
+}
+
+.caja-login h1 {
+    font-size: 24px;
+    padding: 15px;
 }
 
 .form-login {
@@ -292,7 +301,6 @@ nav {
     font-size: 14px;
 }
 
-
 .barra-admin {
     display: flex;
     flex-wrap: wrap;
@@ -302,8 +310,12 @@ nav {
 }
 
 .barra-admin h1 {
+    background: none;
     border-bottom: none;
     margin: 0;
+    padding: 0;
+    font-size: 24px;
+    text-align: left;
 }
 
 .sesion {
@@ -318,7 +330,36 @@ nav {
     padding: 0;
     margin: 0;
 }
+
 .btn-cancelar:hover {
     background-color: #7f8c8d;
     color: white;
+}
+
+.ir-mascotas {
+    text-align: center;
+    margin: 30px 0;
+}
+
+.ir-mascotas .btn {
+    background-color: #2c3e50;
+    padding: 12px 25px;
+}
+
+.miniatura {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.pagina-error {
+    text-align: center;
+}
+
+.codigo-error {
+    font-size: 64px;
+    font-weight: bold;
+    color: #3498db;
+    margin: 0;
 }
