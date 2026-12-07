@@ -1,21 +1,35 @@
 package conexion;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 
 public class Conexion {
-    public static Connection obtener() throws SQLException {
-        try {
-            String url = "jdbc:mysql://localhost:3306/veterinaria_db?useSSL=false&serverTimezone=UTC";
-            String user = "root"; 
-            String pass = ""; 
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            return DriverManager.getConnection(url, user, pass);
-        } catch (ClassNotFoundException e) {
-            throw new SQLException("Driver no encontrado", e);
+
+    private static final Properties config = new Properties();
+
+    static {
+        try (InputStream in = Conexion.class.getResourceAsStream("/db.properties")) {
+            if (in == null) {
+                throw new RuntimeException("Falta el archivo db.properties en src/java");
+            }
+            config.load(in);
+            Class.forName(config.getProperty("db.driver"));
+        } catch (IOException | ClassNotFoundException e) {
+            throw new RuntimeException("Error al cargar la configuracion de la BD", e);
         }
     }
+
+    public static Connection obtener() throws SQLException {
+        return DriverManager.getConnection(
+                config.getProperty("db.url"),
+                config.getProperty("db.usuario"),
+                config.getProperty("db.contrasena"));
+    }
+
     public Connection conectar() {
         try {
             return obtener();
