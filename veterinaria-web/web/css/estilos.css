@@ -546,6 +546,18 @@ input:invalid:not(:placeholder-shown):not(:focus) {
     border-color: var(--color-error);
 }
 
+.lista > li:last-child {
+    border-bottom: none;
+}
+
+input::placeholder {
+    color: #999;
+}
+
+.estado.exito::before {
+    content: "✓ ";
+}
+
 /* Responsive */
 
 @media (min-width: 768px) {
